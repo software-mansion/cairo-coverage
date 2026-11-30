@@ -7,19 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+#### Fixed
+
+- test functions are no longer included in the coverage report when using `snforge_std` `0.50.0` or newer
+
 ## [0.7.0] - 2026-11-26
 
 #### Added
+
 - support for scarb `2.22.0`
 
 ## [0.6.1] - 2026-05-29
 
 #### Added
+
 - support for scarb `2.18.0`
 
 ## [0.6.0] - 2025-09-09
 
 #### Added
+
 - support for scarb `2.12.0`
 
 #### Removed

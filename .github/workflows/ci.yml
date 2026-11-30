@@ -12,7 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        version: [ 2.9.4, 2.10.1, 2.11.4, 2.12.2, 2.13.1, 2.14.0, 2.15.2, 2.16.1, 2.17.0, 2.18.0 ]
+        version: [ 2.9.4, 2.10.1, 2.11.4, 2.12.2, 2.13.1, 2.14.0, 2.15.2, 2.16.1, 2.17.0, 2.18.0, 2.19.6, 2.20.1, 2.21.0 ]
+        # Scarb versions not supported by the snforge version from `.tool-versions`
+        include:
+          - version: 2.22.0
+            snforge-version: 0.65.0
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@master
@@ -24,6 +28,8 @@ jobs:
         with:
           scarb-version: ${{ matrix.version }}
       - uses: foundry-rs/setup-snfoundry@v6.0.0
+        with:
+          starknet-foundry-version: ${{ matrix.snforge-version }}
       - run: cargo test --release
         if: matrix.version == '2.9.4' || matrix.version == '2.10.1'
       - run: cargo test --release --features allows-excluding-macros
