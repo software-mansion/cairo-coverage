@@ -43,6 +43,8 @@ jobs:
         with:
           scarb-version: latest
       - uses: foundry-rs/setup-snfoundry@v6.0.0
+        with:
+          starknet-foundry-version: latest
       - run: cargo test --release --features allows-excluding-macros
 
   test-nightly:
@@ -68,6 +70,8 @@ jobs:
         with:
           scarb-version: nightly
       - uses: foundry-rs/setup-snfoundry@v6.0.0
+        with:
+          starknet-foundry-version: latest
       - run: cargo test --release --features allows-excluding-macros
 
   # Stable failures always notify — no deduplication.

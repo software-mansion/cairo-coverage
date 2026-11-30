@@ -5,7 +5,8 @@ use camino::Utf8PathBuf;
 use snapbox::cmd;
 use snapbox::cmd::Command as SnapboxCommand;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 pub struct TestProject {
     dir: TempDir,
@@ -21,6 +22,8 @@ impl TestProject {
             &["*.toml", "*.cairo"],
         )
         .unwrap();
+
+        set_snforge_std_version(dir.path());
 
         Self {
             dir,
@@ -102,6 +105,41 @@ impl TestProject {
             .success();
         self
     }
+}
+
+/// Version of `snforge` used in the given directory, e.g. `0.43.0`.
+fn snforge_version(dir: &Path) -> String {
+    let output = Command::new("snforge")
+        .arg("--version")
+        .current_dir(dir)
+        .output()
+        .expect("failed to run `snforge --version`");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    stdout
+        .split_whitespace()
+        .nth(1)
+        .unwrap_or_else(|| panic!("unexpected `snforge --version` output: {stdout}"))
+        .to_string()
+}
+
+/// Pins `snforge_std` to the version of `snforge` used in the given directory, so test projects
+/// work with whichever `snforge` version is compatible with the `scarb` version under test.
+fn set_snforge_std_version(dir: &Path) {
+    let scarb_toml = dir.join("Scarb.toml");
+    let version = snforge_version(dir);
+    let content = fs::read_to_string(&scarb_toml)
+        .unwrap()
+        .lines()
+        .map(|line| {
+            if line.trim_start().starts_with("snforge_std") {
+                format!("snforge_std = \"{version}\"")
+            } else {
+                line.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(scarb_toml, content + "\n").unwrap();
 }
 
 pub struct TestProjectOutput(TestProject);

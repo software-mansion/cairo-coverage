@@ -9,6 +9,9 @@ use cairo_lang_sierra::program::StatementIdx;
 use camino::Utf8PathBuf;
 use std::collections::{HashMap, HashSet};
 
+/// Suffix that `snforge_std` appends to the name of the generated wrapper of a test function.
+const SNFORGE_TEST_WRAPPER_SUFFIX: &str = "__snforge_internal_test_generated";
+
 /// Statement category filter that is used to filter out statements that should not be included in the coverage report.
 /// `included_components` and `ignore_matcher` are references to reduce the amount of data that needs to be copied.
 pub struct StatementCategoryFilter<'a> {
@@ -30,6 +33,14 @@ pub fn build<'a>(
         .test_executables
         .iter()
         .map(ToString::to_string)
+        .flat_map(|executable| {
+            // Since `snforge_std` 0.50.0 the test executable is a generated wrapper
+            // that calls the actual test function, so we need to filter out both.
+            let wrapped_test_function = executable
+                .strip_suffix(SNFORGE_TEST_WRAPPER_SUFFIX)
+                .map(ToString::to_string);
+            std::iter::once(executable).chain(wrapped_test_function)
+        })
         .map(FunctionName)
         .collect();
 
