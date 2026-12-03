@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Fixed
 
 - directory patterns in `.cairo-coverage-ignore` (e.g. `utils/`) now also ignore the files inside the matched directory, like in `.gitignore`
+- files from directories that only share a name prefix with the project directory (e.g. `/work/token_utils` for a project in `/work/token`) are no longer reported as project files
 
 ## [0.7.1] - 2026-11-30
 
