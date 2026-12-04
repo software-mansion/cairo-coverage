@@ -1,4 +1,4 @@
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use camino::Utf8PathBuf;
 use clap::{Parser, ValueEnum};
 
@@ -56,5 +56,55 @@ fn parse_project_path(path: &str) -> Result<Utf8PathBuf> {
     ensure!(project_path.exists(), "project path does not exist");
     ensure!(project_path.is_dir(), "project path is not a directory");
 
-    Ok(project_path)
+    // Source file paths in the debug info are absolute and canonical (like the workspace root
+    // returned by `scarb metadata`), so a relative path such as `.` or `../my_project` has to be
+    // resolved the same way. Otherwise project files and `.cairo-coverage-ignore` patterns
+    // would not be matched correctly.
+    // `dunce` is used to avoid `\\?\` prefixed paths on Windows.
+    let project_path =
+        dunce::canonicalize(&project_path).context("failed to resolve project path")?;
+    Utf8PathBuf::try_from(project_path).context("project path is not valid UTF-8")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use assert_fs::TempDir;
+    use assert_fs::fixture::PathChild;
+    use cairo_coverage_test_utils::{CreateFile, Utf8PathBufConversion};
+
+    #[test]
+    fn test_relative_project_path_is_resolved_to_absolute_path() {
+        let project_path = parse_project_path(".").unwrap();
+
+        assert!(project_path.is_absolute());
+        assert_eq!(
+            project_path,
+            dunce::canonicalize(std::env::current_dir().unwrap()).unwrap()
+        );
+    }
+
+    #[test]
+    fn test_parent_dir_components_are_resolved() {
+        let temp_dir = TempDir::new().unwrap();
+        temp_dir.create_file("project/Scarb.toml");
+        temp_dir.create_file("other/Scarb.toml");
+        let project = temp_dir.child("project").to_utf8_path_buf();
+        let with_parent_dir = temp_dir
+            .child("other")
+            .to_utf8_path_buf()
+            .join("../project");
+
+        let project_path = parse_project_path(with_parent_dir.as_str()).unwrap();
+
+        assert_eq!(project_path, dunce::canonicalize(project).unwrap());
+    }
+
+    #[test]
+    fn test_nonexistent_project_path_is_rejected() {
+        let temp_dir = TempDir::new().unwrap();
+        let missing = temp_dir.child("missing").to_utf8_path_buf();
+
+        assert!(parse_project_path(missing.as_str()).is_err());
+    }
 }

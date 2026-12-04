@@ -12,6 +12,7 @@ scarb-metadata.workspace = true
 semver.workspace = true
 clap.workspace = true
 walkdir.workspace = true
+dunce.workspace = true
 
 
 [dev-dependencies]
