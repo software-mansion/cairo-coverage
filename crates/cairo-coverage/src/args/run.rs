@@ -60,10 +60,9 @@ fn parse_project_path(path: &str) -> Result<Utf8PathBuf> {
     // returned by `scarb metadata`), so a relative path such as `.` or `../my_project` has to be
     // resolved the same way. Otherwise project files and `.cairo-coverage-ignore` patterns
     // would not be matched correctly.
-    // `dunce` is used to avoid `\\?\` prefixed paths on Windows.
-    let project_path =
-        dunce::canonicalize(&project_path).context("failed to resolve project path")?;
-    Utf8PathBuf::try_from(project_path).context("project path is not valid UTF-8")
+    project_path
+        .canonicalize_utf8()
+        .context("failed to resolve project path")
 }
 
 #[cfg(test)]
@@ -80,7 +79,10 @@ mod tests {
         assert!(project_path.is_absolute());
         assert_eq!(
             project_path,
-            dunce::canonicalize(std::env::current_dir().unwrap()).unwrap()
+            Utf8PathBuf::try_from(std::env::current_dir().unwrap())
+                .unwrap()
+                .canonicalize_utf8()
+                .unwrap()
         );
     }
 
@@ -97,7 +99,7 @@ mod tests {
 
         let project_path = parse_project_path(with_parent_dir.as_str()).unwrap();
 
-        assert_eq!(project_path, dunce::canonicalize(project).unwrap());
+        assert_eq!(project_path, project.canonicalize_utf8().unwrap());
     }
 
     #[test]
