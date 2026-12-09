@@ -1,4 +1,4 @@
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use camino::Utf8PathBuf;
 use clap::{Parser, ValueEnum};
 
@@ -56,5 +56,11 @@ fn parse_project_path(path: &str) -> Result<Utf8PathBuf> {
     ensure!(project_path.exists(), "project path does not exist");
     ensure!(project_path.is_dir(), "project path is not a directory");
 
-    Ok(project_path)
+    // Source file paths in the debug info are absolute and canonical (like the workspace root
+    // returned by `scarb metadata`), so a relative path such as `.` or `../my_project` has to be
+    // resolved the same way. Otherwise project files and `.cairo-coverage-ignore` patterns
+    // would not be matched correctly.
+    project_path
+        .canonicalize_utf8()
+        .context("failed to resolve project path")
 }
