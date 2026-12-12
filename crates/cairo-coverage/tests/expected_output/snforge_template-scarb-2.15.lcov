@@ -18,8 +18,8 @@ FN:1,snforge_template::IHelloStarknetSafeDispatcherImpl::increase_balance
 FNDA:1,snforge_template::IHelloStarknetSafeDispatcherImpl::increase_balance
 FNF:8
 FNH:8
-DA:1,4
-DA:14,2
+DA:1,1
+DA:14,1
 DA:17,1
 DA:18,1
 DA:22,1
