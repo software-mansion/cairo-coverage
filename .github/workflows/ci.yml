@@ -27,7 +27,7 @@ jobs:
       - uses: software-mansion/setup-scarb@v1.6.2
         with:
           scarb-version: ${{ matrix.version }}
-      - uses: foundry-rs/setup-snfoundry@v6.0.0
+      - uses: foundry-rs/setup-snfoundry@v6.0.1
         with:
           starknet-foundry-version: ${{ matrix.snforge-version }}
       - run: cargo test --release
@@ -83,4 +83,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: typos-action
-        uses: crate-ci/typos@v1.52.2
+        uses: crate-ci/typos@v1.53.0
