@@ -105,7 +105,7 @@ snforge test --save-trace-data
 
 The trace files will be saved to the `snfoundry_trace` directory and can be passed to `cairo-coverage run`.
 
-To have `snforge` automatically call `cairo-coverage` and produce a `coverage.lcov` file:
+To have `snforge` automatically call `cairo-coverage` and produce a `coverage/coverage.lcov` file:
 
 ```shell
 snforge test --coverage
@@ -114,7 +114,7 @@ snforge test --coverage
 You can pass additional arguments to `cairo-coverage` using the `--` separator:
 
 ```shell
-snforge test --coverage -- --include macros
+snforge test --coverage -- --unstable --no-truncation
 ```
 
 ### Coverage Across Different Scarb Versions
@@ -136,9 +136,9 @@ You can create a `.cairo-coverage-ignore` file in the root of your project to sp
 want to exclude from the coverage report. The file should contain a list of paths to be ignored, with one path per line,
 similar to a `.gitignore` file.
 
-In addition to specific file or directory names, **you can also use regular expressions ** in this file to define
-more flexible or dynamic patterns for ignored paths. This can be especially useful for excluding files with certain
-extensions, names, or those in specific structural patterns.
+In addition to specific file or directory names, **you can also use glob patterns** in this file, with the same syntax as
+in `.gitignore`, to define more flexible or dynamic patterns for ignored paths. This can be especially useful for
+excluding files with certain extensions, names, or those in specific structural patterns.
 
 For example:
 
@@ -149,8 +149,8 @@ test_contract.cairo
 # Ignore all test files
 test_*.cairo
 
-# Ignore everything in the utils directory
-*/utils/*
+# Ignore everything in all utils directories
+**/utils/**
 ```
 
 ### Generate Coverage Report
@@ -212,7 +212,7 @@ jobs:
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
         with:
-          file: ./coverage.lcov
+          file: ./coverage/coverage.lcov
           token: ${{ secrets.CODECOV_TOKEN }}
 ```
 
